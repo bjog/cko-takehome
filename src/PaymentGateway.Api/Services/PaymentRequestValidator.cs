@@ -6,6 +6,13 @@ public class PaymentRequestValidator : IPaymentRequestValidator
 {
     private static readonly string[] SupportedCurrencies = { "USD", "GBP", "EUR" };
 
+    private readonly TimeProvider _timeProvider;
+
+    public PaymentRequestValidator(TimeProvider timeProvider)
+    {
+        _timeProvider = timeProvider;
+    }
+
     public bool IsValid(PostPaymentRequest request)
     {
         return IsValidCardNumber(request.CardNumber)
@@ -21,9 +28,9 @@ public class PaymentRequestValidator : IPaymentRequestValidator
         throw new NotImplementedException();
     }
 
-    private static bool IsValidExpiry(int month, int year)
+    private bool IsValidExpiry(int month, int year)
     {
-        // Month 1-12, month + year combined must be in the future
+        // Month 1-12, month + year combined must be after the current month (via _timeProvider)
         throw new NotImplementedException();
     }
 
@@ -35,7 +42,7 @@ public class PaymentRequestValidator : IPaymentRequestValidator
 
     private static bool IsValidAmount(int amount)
     {
-        // Required integer in minor units; decide whether 0 / negative is valid
+        // Required integer in minor units, must be greater than 0
         throw new NotImplementedException();
     }
 
