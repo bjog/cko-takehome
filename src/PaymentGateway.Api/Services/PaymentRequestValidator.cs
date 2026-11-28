@@ -2,16 +2,14 @@ using PaymentGateway.Api.Models.Requests;
 
 namespace PaymentGateway.Api.Services;
 
-public class PaymentRequestValidator : IPaymentRequestValidator
+public interface IPaymentRequestValidator
 {
-    private static readonly string[] SupportedCurrencies = { "USD", "GBP", "EUR" };
+    bool IsValid(PostPaymentRequest request);
+}
 
-    private readonly TimeProvider _timeProvider;
-
-    public PaymentRequestValidator(TimeProvider timeProvider)
-    {
-        _timeProvider = timeProvider;
-    }
+public class PaymentRequestValidator(TimeProvider timeProvider) : IPaymentRequestValidator
+{
+    private static readonly string[] SupportedCurrencies = ["USD", "GBP", "EUR"];
 
     public bool IsValid(PostPaymentRequest request)
     {
@@ -24,31 +22,63 @@ public class PaymentRequestValidator : IPaymentRequestValidator
 
     private static bool IsValidCardNumber(string? cardNumber)
     {
-        // Required, 14-19 characters, numeric only
-        throw new NotImplementedException();
+        if (cardNumber is null)
+        {
+            return false;
+        }
+
+        return cardNumber.Length is >= 14 and <= 19 && IsNumeric(cardNumber);
     }
 
     private bool IsValidExpiry(int month, int year)
     {
-        // Month 1-12, month + year combined must be after the current month (via _timeProvider)
-        throw new NotImplementedException();
+        if (month is < 1 or > 12)
+        {
+            return false;
+        }
+
+        var now = timeProvider.GetUtcNow();
+
+        if (year > now.Year)
+        {
+            return true;
+        }
+
+        if (year < now.Year)
+        {
+            return false;
+        }
+
+        return month > now.Month;
     }
 
     private static bool IsValidCurrency(string? currency)
     {
-        // Required, 3 characters, one of SupportedCurrencies
-        throw new NotImplementedException();
+        if (currency is null)
+        {
+            return false;
+        } 
+        
+        return SupportedCurrencies.Contains(currency, StringComparer.OrdinalIgnoreCase);
     }
 
     private static bool IsValidAmount(int amount)
     {
-        // Required integer in minor units, must be greater than 0
-        throw new NotImplementedException();
+        return amount > 0;
     }
 
     private static bool IsValidCvv(string? cvv)
     {
-        // Required, 3-4 characters, numeric only
-        throw new NotImplementedException();
+        if (cvv is null)
+        {
+            return false;
+        }
+
+        return cvv.Length is >= 3 and <= 4 && IsNumeric(cvv);
+    }
+
+    private static bool IsNumeric(string value)
+    {
+        return value.All(char.IsAsciiDigit);
     }
 }
