@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 
-using PaymentGateway.Api.Models.Requests;
+using PaymentGateway.Api.Models.Api;
 using PaymentGateway.Api.Services;
 
 namespace PaymentGateway.Api.Tests;

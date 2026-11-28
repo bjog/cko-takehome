@@ -1,4 +1,4 @@
-﻿using PaymentGateway.Api.Models.Responses;
+﻿using PaymentGateway.Api.Models.Api;
 
 namespace PaymentGateway.Api.Services;
 
