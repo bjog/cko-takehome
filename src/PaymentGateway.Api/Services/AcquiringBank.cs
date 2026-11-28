@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using PaymentGateway.Api.Models.Bank;
 
 namespace PaymentGateway.Api.Services;
@@ -9,8 +11,29 @@ public interface IAcquiringBank
 
 public class AcquiringBank(HttpClient httpClient) : IAcquiringBank
 {
-    public Task<BankPaymentResponse> ProcessPaymentAsync(BankPaymentRequest request, CancellationToken cancellationToken = default)
+    public async Task<BankPaymentResponse> ProcessPaymentAsync(BankPaymentRequest request, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var response = await httpClient.PostAsJsonAsync("payments", request, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            var bankResponse = await response.Content.ReadFromJsonAsync<BankPaymentResponse>(cancellationToken);
+
+            if (bankResponse is null)
+            {
+                throw new AcquiringBankException("The acquiring bank returned an empty response");
+            }
+
+            return bankResponse;
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new AcquiringBankException("The acquiring bank request failed", ex);
+        }
+        catch (JsonException ex)
+        {
+            throw new AcquiringBankException("Could not read the acquiring bank's response", ex);
+        }
     }
 }
