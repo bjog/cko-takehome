@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 using PaymentGateway.Api.Controllers;
-using PaymentGateway.Api.Models.Api;
+using PaymentGateway.Api.Models;
 using PaymentGateway.Api.Services;
 
 namespace PaymentGateway.Api.Tests;
@@ -17,15 +17,14 @@ public class PaymentsControllerTests
     public async Task RetrievesAPaymentSuccessfully()
     {
         // Arrange
-        var payment = new PostPaymentResponse
-        {
-            Id = Guid.NewGuid(),
-            ExpiryYear = _random.Next(2023, 2030),
-            ExpiryMonth = _random.Next(1, 12),
-            Amount = _random.Next(1, 10000),
-            CardNumberLastFour = _random.Next(1111, 9999),
-            Currency = "GBP"
-        };
+        var payment = new Payment(
+            Id: Guid.NewGuid(),
+            Status: PaymentStatus.Authorized,
+            CardNumberLastFour: _random.Next(1111, 9999).ToString(),
+            ExpiryMonth: _random.Next(1, 12),
+            ExpiryYear: _random.Next(2023, 2030),
+            Currency: "GBP",
+            Amount: _random.Next(1, 10000));
 
         var paymentsRepository = new PaymentsRepository();
         paymentsRepository.Add(payment);
@@ -33,12 +32,12 @@ public class PaymentsControllerTests
         var webApplicationFactory = new WebApplicationFactory<PaymentsController>();
         var client = webApplicationFactory.WithWebHostBuilder(builder =>
             builder.ConfigureServices(services => ((ServiceCollection)services)
-                .AddSingleton(paymentsRepository)))
+                .AddSingleton<IPaymentsRepository>(paymentsRepository)))
             .CreateClient();
 
         // Act
         var response = await client.GetAsync($"/api/Payments/{payment.Id}");
-        var paymentResponse = await response.Content.ReadFromJsonAsync<PostPaymentResponse>();
+        var paymentResponse = await response.Content.ReadFromJsonAsync<Payment>();
         
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

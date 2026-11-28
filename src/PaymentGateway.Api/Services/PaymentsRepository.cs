@@ -1,18 +1,29 @@
-﻿using PaymentGateway.Api.Models.Api;
+﻿using System.Collections.Concurrent;
+
+using PaymentGateway.Api.Models;
 
 namespace PaymentGateway.Api.Services;
 
-public class PaymentsRepository
+public interface IPaymentsRepository
 {
-    public List<PostPaymentResponse> Payments = new();
-    
-    public void Add(PostPaymentResponse payment)
+    void Add(Payment payment);
+
+    Payment? Get(Guid id);
+}
+
+public class PaymentsRepository : IPaymentsRepository
+{
+    private readonly ConcurrentDictionary<Guid, Payment> _payments = new();
+
+    public void Add(Payment payment)
     {
-        Payments.Add(payment);
+        _payments[payment.Id] = payment;
     }
 
-    public PostPaymentResponse Get(Guid id)
+    public Payment? Get(Guid id)
     {
-        return Payments.FirstOrDefault(p => p.Id == id);
+        _payments.TryGetValue(id, out var payment);
+
+        return payment;
     }
 }
