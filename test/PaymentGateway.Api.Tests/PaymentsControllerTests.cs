@@ -4,18 +4,20 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
-using Moq;
-
 using PaymentGateway.Api.Controllers;
 using PaymentGateway.Api.Models;
 using PaymentGateway.Api.Models.Api;
-using PaymentGateway.Api.Models.Bank;
 using PaymentGateway.Api.Services;
 
 namespace PaymentGateway.Api.Tests;
 
 public class PaymentsControllerTests
 {
+    private const string AuthorizedCardNumber = "1111222233331111";
+    private const string DeclinedCardNumber = "1111222233334444";
+    private const string BankUnavailableCardNumber = "1111222233330000";
+    private const string RejectedCardNumber = "1111";
+
     private readonly Random _random = new();
     
     [Fact]
@@ -98,20 +100,12 @@ public class PaymentsControllerTests
     public async Task ReturnsAuthorizedWhenTheBankAuthorizesThePayment()
     {
         // Arrange
-        var acquiringBank = new Mock<IAcquiringBank>();
-        acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = true });
-
         var webApplicationFactory = new WebApplicationFactory<PaymentsController>();
-        var client = webApplicationFactory.WithWebHostBuilder(builder =>
-            builder.ConfigureServices(services => ((ServiceCollection)services)
-                .AddSingleton(acquiringBank.Object)))
-            .CreateClient();
+        var client = webApplicationFactory.CreateClient();
 
         var request = new PostPaymentRequest
         {
-            CardNumber = "2222405343248877",
+            CardNumber = AuthorizedCardNumber,
             ExpiryMonth = 4,
             ExpiryYear = DateTime.UtcNow.Year + 1,
             Currency = "GBP",
@@ -132,20 +126,12 @@ public class PaymentsControllerTests
     public async Task ReturnsDeclinedWhenTheBankDeclinesThePayment()
     {
         // Arrange
-        var acquiringBank = new Mock<IAcquiringBank>();
-        acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = false });
-
         var webApplicationFactory = new WebApplicationFactory<PaymentsController>();
-        var client = webApplicationFactory.WithWebHostBuilder(builder =>
-            builder.ConfigureServices(services => ((ServiceCollection)services)
-                .AddSingleton(acquiringBank.Object)))
-            .CreateClient();
+        var client = webApplicationFactory.CreateClient();
 
         var request = new PostPaymentRequest
         {
-            CardNumber = "2222405343248877",
+            CardNumber = DeclinedCardNumber,
             ExpiryMonth = 4,
             ExpiryYear = DateTime.UtcNow.Year + 1,
             Currency = "GBP",
@@ -171,7 +157,7 @@ public class PaymentsControllerTests
 
         var request = new PostPaymentRequest
         {
-            CardNumber = "123",
+            CardNumber = RejectedCardNumber,
             ExpiryMonth = 4,
             ExpiryYear = DateTime.UtcNow.Year + 1,
             Currency = "GBP",
@@ -186,5 +172,29 @@ public class PaymentsControllerTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("Rejected", body.GetProperty("status").ToString());
+    }
+
+    [Fact]
+    public async Task Returns503WhenTheBankIsUnavailable()
+    {
+        // Arrange
+        var webApplicationFactory = new WebApplicationFactory<PaymentsController>();
+        var client = webApplicationFactory.CreateClient();
+
+        var request = new PostPaymentRequest
+        {
+            CardNumber = BankUnavailableCardNumber,
+            ExpiryMonth = 4,
+            ExpiryYear = DateTime.UtcNow.Year + 1,
+            Currency = "GBP",
+            Amount = 100,
+            Cvv = "123"
+        };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/api/Payments", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
     }
 }
