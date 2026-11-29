@@ -24,11 +24,11 @@ public class PaymentGatewayService(
             return new PostPaymentResponse { Status = PaymentStatus.Rejected };
         }
 
-        var bankResponse = await acquiringBank.ProcessPaymentAsync(paymentRequest, cancellationToken);
+        var isAuthorized = await acquiringBank.AuthorizePaymentAsync(paymentRequest, cancellationToken);
 
         var payment = new Payment(
             Id: Guid.NewGuid(),
-            Status: bankResponse.Authorized ? PaymentStatus.Authorized : PaymentStatus.Declined,
+            Status: isAuthorized ? PaymentStatus.Authorized : PaymentStatus.Declined,
             CardNumberLastFour: paymentRequest.CardNumber[^4..],
             ExpiryMonth: paymentRequest.ExpiryMonth,
             ExpiryYear: paymentRequest.ExpiryYear,

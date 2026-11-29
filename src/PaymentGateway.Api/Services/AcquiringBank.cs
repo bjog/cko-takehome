@@ -7,12 +7,12 @@ namespace PaymentGateway.Api.Services;
 
 public interface IAcquiringBank
 {
-    Task<BankPaymentResponse> ProcessPaymentAsync(PaymentRequest request, CancellationToken cancellationToken = default);
+    Task<bool> AuthorizePaymentAsync(PaymentRequest request, CancellationToken cancellationToken = default);
 }
 
 public class AcquiringBank(HttpClient httpClient) : IAcquiringBank
 {
-    public async Task<BankPaymentResponse> ProcessPaymentAsync(PaymentRequest request, CancellationToken cancellationToken = default)
+    public async Task<bool> AuthorizePaymentAsync(PaymentRequest request, CancellationToken cancellationToken = default)
     {
         var bankRequest = new BankPaymentRequest
         {
@@ -35,7 +35,7 @@ public class AcquiringBank(HttpClient httpClient) : IAcquiringBank
                 throw new AcquiringBankException("The acquiring bank returned an empty response");
             }
 
-            return bankResponse;
+            return bankResponse.Authorized;
         }
         catch (HttpRequestException ex)
         {

@@ -2,7 +2,6 @@ using Moq;
 
 using PaymentGateway.Api.Models;
 using PaymentGateway.Api.Models.Api;
-using PaymentGateway.Api.Models.Bank;
 using PaymentGateway.Api.Services;
 
 namespace PaymentGateway.Api.Tests;
@@ -48,7 +47,7 @@ public class PaymentGatewayServiceTests
 
         // Assert
         Assert.Equal(PaymentStatus.Rejected, response.Status);
-        _acquiringBank.Verify(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _acquiringBank.Verify(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -57,8 +56,8 @@ public class PaymentGatewayServiceTests
         // Arrange
         _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = true });
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         // Act
         var response = await _service.ProcessPaymentAsync(_request);
@@ -73,8 +72,8 @@ public class PaymentGatewayServiceTests
         // Arrange
         _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = false });
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
 
         // Act
         var response = await _service.ProcessPaymentAsync(_request);
@@ -89,14 +88,14 @@ public class PaymentGatewayServiceTests
         // Arrange
         _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = true });
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         // Act
         await _service.ProcessPaymentAsync(_request);
 
         // Assert
-        _acquiringBank.Verify(b => b.ProcessPaymentAsync(_paymentRequest, It.IsAny<CancellationToken>()), Times.Once);
+        _acquiringBank.Verify(b => b.AuthorizePaymentAsync(_paymentRequest, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -107,8 +106,8 @@ public class PaymentGatewayServiceTests
             .Setup(v => v.Validate(It.IsAny<PostPaymentRequest>()))
             .Returns(_paymentRequest with { CardNumber = "2222405343240042" });
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = true });
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         // Act
         var response = await _service.ProcessPaymentAsync(_request);
@@ -123,8 +122,8 @@ public class PaymentGatewayServiceTests
         // Arrange
         _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = true });
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         // Act
         var response = await _service.ProcessPaymentAsync(_request);
@@ -148,8 +147,8 @@ public class PaymentGatewayServiceTests
         // Arrange
         _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new BankPaymentResponse { Authorized = false });
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
 
         // Act
         var response = await _service.ProcessPaymentAsync(_request);
@@ -186,7 +185,7 @@ public class PaymentGatewayServiceTests
         // Arrange
         _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(b => b.AuthorizePaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new AcquiringBankException("The acquiring bank is unavailable"));
 
         // Act & Assert

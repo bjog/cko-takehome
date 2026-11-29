@@ -28,10 +28,10 @@ public class AcquiringBankTests
         var acquiringBank = new AcquiringBank(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") });
 
         // Act
-        var response = await acquiringBank.ProcessPaymentAsync(_request);
+        var isAuthorized = await acquiringBank.AuthorizePaymentAsync(_request);
 
         // Assert
-        Assert.True(response.Authorized);
+        Assert.True(isAuthorized);
     }
 
     [Fact]
@@ -45,10 +45,10 @@ public class AcquiringBankTests
         var acquiringBank = new AcquiringBank(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") });
 
         // Act
-        var response = await acquiringBank.ProcessPaymentAsync(_request);
+        var isAuthorized = await acquiringBank.AuthorizePaymentAsync(_request);
 
         // Assert
-        Assert.False(response.Authorized);
+        Assert.False(isAuthorized);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class AcquiringBankTests
         var acquiringBank = new AcquiringBank(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") });
 
         // Act & Assert
-        await Assert.ThrowsAsync<AcquiringBankException>(() => acquiringBank.ProcessPaymentAsync(_request));
+        await Assert.ThrowsAsync<AcquiringBankException>(() => acquiringBank.AuthorizePaymentAsync(_request));
     }
 
     [Theory]
@@ -72,7 +72,7 @@ public class AcquiringBankTests
         var acquiringBank = new AcquiringBank(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") });
 
         // Act & Assert
-        await Assert.ThrowsAsync<AcquiringBankException>(() => acquiringBank.ProcessPaymentAsync(_request));
+        await Assert.ThrowsAsync<AcquiringBankException>(() => acquiringBank.AuthorizePaymentAsync(_request));
     }
 
     [Theory]
@@ -90,7 +90,7 @@ public class AcquiringBankTests
         var acquiringBank = new AcquiringBank(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") });
 
         // Act & Assert
-        await Assert.ThrowsAsync<AcquiringBankException>(() => acquiringBank.ProcessPaymentAsync(_request));
+        await Assert.ThrowsAsync<AcquiringBankException>(() => acquiringBank.AuthorizePaymentAsync(_request));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class AcquiringBankTests
         var acquiringBank = new AcquiringBank(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") });
 
         // Act
-        await acquiringBank.ProcessPaymentAsync(_request);
+        await acquiringBank.AuthorizePaymentAsync(_request);
 
         // Assert
         Assert.Equal(HttpMethod.Post, handler.Request?.Method);
