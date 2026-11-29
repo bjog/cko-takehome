@@ -24,6 +24,14 @@ public class PaymentGatewayServiceTests
         Cvv = "123"
     };
 
+    private readonly PaymentRequest _paymentRequest = new(
+        CardNumber: "2222405343248877",
+        ExpiryMonth: 4,
+        ExpiryYear: 2027,
+        Currency: "GBP",
+        Amount: 100,
+        Cvv: "123");
+
     public PaymentGatewayServiceTests()
     {
         _service = new PaymentGatewayService(_validator.Object, _acquiringBank.Object, _paymentsRepository.Object);
@@ -33,7 +41,7 @@ public class PaymentGatewayServiceTests
     public async Task ReturnsRejectedWhenTheRequestIsInvalid()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(false);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns((PaymentRequest?)null);
 
         // Act
         var response = await _service.ProcessPaymentAsync(_request);
@@ -47,7 +55,7 @@ public class PaymentGatewayServiceTests
     public async Task ReturnsAuthorizedWhenTheBankAuthorizesThePayment()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = true });
@@ -63,7 +71,7 @@ public class PaymentGatewayServiceTests
     public async Task ReturnsDeclinedWhenTheBankDeclinesThePayment()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = false });
@@ -79,7 +87,7 @@ public class PaymentGatewayServiceTests
     public async Task SendsThePaymentDetailsToTheBank()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = true });
@@ -104,8 +112,9 @@ public class PaymentGatewayServiceTests
     public async Task ReturnsOnlyTheLastFourDigitsOfTheCardNumber()
     {
         // Arrange
-        _request.CardNumber = "2222405343240042";
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator
+            .Setup(v => v.Validate(It.IsAny<PostPaymentRequest>()))
+            .Returns(_paymentRequest with { CardNumber = "2222405343240042" });
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = true });
@@ -121,7 +130,7 @@ public class PaymentGatewayServiceTests
     public async Task StoresAnAuthorizedPayment()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = true });
@@ -146,7 +155,7 @@ public class PaymentGatewayServiceTests
     public async Task StoresADeclinedPayment()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = false });
@@ -171,7 +180,7 @@ public class PaymentGatewayServiceTests
     public async Task DoesNotStoreARejectedPayment()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(false);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns((PaymentRequest?)null);
 
         // Act
         await _service.ProcessPaymentAsync(_request);
@@ -184,7 +193,7 @@ public class PaymentGatewayServiceTests
     public async Task ThrowsWhenTheBankIsUnavailable()
     {
         // Arrange
-        _validator.Setup(v => v.IsValid(It.IsAny<PostPaymentRequest>())).Returns(true);
+        _validator.Setup(v => v.Validate(It.IsAny<PostPaymentRequest>())).Returns(_paymentRequest);
         _acquiringBank
             .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new AcquiringBankException("The acquiring bank is unavailable"));

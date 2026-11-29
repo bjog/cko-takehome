@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 
+using PaymentGateway.Api.Models;
 using PaymentGateway.Api.Models.Api;
 using PaymentGateway.Api.Services;
 
@@ -25,10 +26,18 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        var expected = new PaymentRequest(
+            CardNumber: "2222405343248877",
+            ExpiryMonth: 4,
+            ExpiryYear: 2027,
+            Currency: "GBP",
+            Amount: 100,
+            Cvv: "123");
+
+        Assert.Equal(expected, result);
     }
 
     [Theory]
@@ -49,10 +58,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
 
     [Theory]
@@ -76,10 +85,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Theory]
@@ -99,10 +108,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
 
     [Theory]
@@ -123,10 +132,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -144,10 +153,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -165,10 +174,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
     
     [Fact]
@@ -186,10 +195,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -207,10 +216,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
 
     [Fact]
@@ -228,10 +237,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Theory]
@@ -254,10 +263,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
 
     [Theory]
@@ -280,10 +289,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
     
     [Fact]
@@ -301,10 +310,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Theory]
@@ -325,10 +334,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
 
     [Theory]
@@ -353,10 +362,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -374,10 +383,10 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.True(result);
+        Assert.NotNull(result);
     }
 
     [Theory]
@@ -397,9 +406,9 @@ public class PaymentRequestValidatorTests
         };
 
         // Act
-        var result = _validator.IsValid(request);
+        var result = _validator.Validate(request);
 
         // Assert
-        Assert.False(result);
+        Assert.Null(result);
     }
 }
