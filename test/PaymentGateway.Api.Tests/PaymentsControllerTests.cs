@@ -100,7 +100,7 @@ public class PaymentsControllerTests
         // Arrange
         var acquiringBank = new Mock<IAcquiringBank>();
         acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = true });
 
         var webApplicationFactory = new WebApplicationFactory<PaymentsController>();
@@ -134,7 +134,7 @@ public class PaymentsControllerTests
         // Arrange
         var acquiringBank = new Mock<IAcquiringBank>();
         acquiringBank
-            .Setup(b => b.ProcessPaymentAsync(It.IsAny<BankPaymentRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(b => b.ProcessPaymentAsync(It.IsAny<PaymentRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankPaymentResponse { Authorized = false });
 
         var webApplicationFactory = new WebApplicationFactory<PaymentsController>();

@@ -1,6 +1,5 @@
 using PaymentGateway.Api.Models;
 using PaymentGateway.Api.Models.Api;
-using PaymentGateway.Api.Models.Bank;
 
 namespace PaymentGateway.Api.Services;
 
@@ -25,16 +24,7 @@ public class PaymentGatewayService(
             return new PostPaymentResponse { Status = PaymentStatus.Rejected };
         }
 
-        var bankRequest = new BankPaymentRequest
-        {
-            CardNumber = paymentRequest.CardNumber,
-            ExpiryDate = $"{paymentRequest.ExpiryMonth:D2}/{paymentRequest.ExpiryYear}",
-            Currency = paymentRequest.Currency,
-            Amount = paymentRequest.Amount,
-            Cvv = paymentRequest.Cvv
-        };
-
-        var bankResponse = await acquiringBank.ProcessPaymentAsync(bankRequest, cancellationToken);
+        var bankResponse = await acquiringBank.ProcessPaymentAsync(paymentRequest, cancellationToken);
 
         var payment = new Payment(
             Id: Guid.NewGuid(),
