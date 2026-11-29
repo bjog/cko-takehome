@@ -1,18 +1,19 @@
-# Instructions for candidates
+# README
 
-This is the .NET version of the Payment Gateway challenge. If you haven't already read this [README.md](https://github.com/cko-recruitment/) on the details of this exercise, please do so now. 
+Note that the controller tests need to have the bank simulator running. Start it with `docker-compose up` before running `dotnet test`.
 
-## Template structure
-```
-src/
-    PaymentGateway.Api - a skeleton ASP.NET Core Web API
-test/
-    PaymentGateway.Api.Tests - an empty xUnit test project
-imposters/ - contains the bank simulator configuration. Don't change this
+## Assumptions
 
-.editorconfig - don't change this. It ensures a consistent set of rules for submissions when reformatting code
-docker-compose.yml - configures the bank simulator
-PaymentGateway.sln
-```
+- Rejected payments are not stored
+- If the bank API returns an error response the gateway returns `503 Service Unavailable`.
+- The payment amount must be greater than 0.
+- A card expiring in the current month is treated as expired.
 
-Feel free to change the structure of the solution, use a different test library etc.
+## Design considerations
+
+- The request flow is controller → service → validator → acquiring bank → repository.
+- The validator turns the merchant's `PostPaymentRequest` into a `PaymentRequest` domain type, so we have a validated type we can work with.
+- The bank's request and response formats (`BankPaymentRequest`, `BankPaymentResponse`) are kept inside `AcquiringBank`. The rest of the gateway only sees domain types, so a change to the bank's API stays in one place.
+- Only the last four digits of the card number are stored, and the CVV is never stored in the repository.
+- Unit tests cover the validator, service, bank client and repository. 
+- The controller tests run end to end against the bank simulator.

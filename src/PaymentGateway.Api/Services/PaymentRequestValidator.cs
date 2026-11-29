@@ -1,32 +1,56 @@
+using PaymentGateway.Api.Models;
 using PaymentGateway.Api.Models.Api;
 
 namespace PaymentGateway.Api.Services;
 
 public interface IPaymentRequestValidator
 {
-    bool IsValid(PostPaymentRequest request);
+    PaymentRequest? Validate(PostPaymentRequest request);
 }
 
 public class PaymentRequestValidator(TimeProvider timeProvider) : IPaymentRequestValidator
 {
     private static readonly string[] SupportedCurrencies = ["USD", "GBP", "EUR"];
 
-    public bool IsValid(PostPaymentRequest request)
+    public PaymentRequest? Validate(PostPaymentRequest request)
     {
-        return IsValidCardNumber(request.CardNumber)
+        if (request.CardNumber is null)
+        {
+            return null;
+        }
+
+        if (request.Currency is null)
+        {
+            return null;
+        }
+
+        if (request.Cvv is null)
+        {
+            return null;
+        }
+
+        var isValid = IsValidCardNumber(request.CardNumber)
             && IsValidExpiry(request.ExpiryMonth, request.ExpiryYear)
             && IsValidCurrency(request.Currency)
             && IsValidAmount(request.Amount)
             && IsValidCvv(request.Cvv);
-    }
 
-    private static bool IsValidCardNumber(string? cardNumber)
-    {
-        if (cardNumber is null)
+        if (!isValid)
         {
-            return false;
+            return null;
         }
 
+        return new PaymentRequest(
+            CardNumber: request.CardNumber,
+            ExpiryMonth: request.ExpiryMonth,
+            ExpiryYear: request.ExpiryYear,
+            Currency: request.Currency,
+            Amount: request.Amount,
+            Cvv: request.Cvv);
+    }
+
+    private static bool IsValidCardNumber(string cardNumber)
+    {
         return cardNumber.Length is >= 14 and <= 19 && IsNumeric(cardNumber);
     }
 
@@ -52,13 +76,8 @@ public class PaymentRequestValidator(TimeProvider timeProvider) : IPaymentReques
         return month > now.Month;
     }
 
-    private static bool IsValidCurrency(string? currency)
+    private static bool IsValidCurrency(string currency)
     {
-        if (currency is null)
-        {
-            return false;
-        } 
-        
         return SupportedCurrencies.Contains(currency, StringComparer.OrdinalIgnoreCase);
     }
 
@@ -67,13 +86,8 @@ public class PaymentRequestValidator(TimeProvider timeProvider) : IPaymentReques
         return amount > 0;
     }
 
-    private static bool IsValidCvv(string? cvv)
+    private static bool IsValidCvv(string cvv)
     {
-        if (cvv is null)
-        {
-            return false;
-        }
-
         return cvv.Length is >= 3 and <= 4 && IsNumeric(cvv);
     }
 
